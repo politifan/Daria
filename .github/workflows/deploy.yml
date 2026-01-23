@@ -38,29 +38,30 @@ jobs:
         run: |
           echo 'SSH_OPTS=-p "${{ secrets.DEPLOY_PORT }}" -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o KexAlgorithms=curve25519-sha256 -o HostKeyAlgorithms=ssh-ed25519 -o Ciphers=aes128-ctr -o MACs=hmac-sha2-256' >> $GITHUB_ENV
 
-    
       - name: SSH smoke test
-        shell: bash
         run: |
-          ssh -vvv $SSH_OPTS \
+          ssh -vvv \
+            -p ${{ secrets.DEPLOY_PORT }} \
+            -i ~/.ssh/id_ed25519 \
+            -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
+            -o KexAlgorithms=curve25519-sha256 \
+            -o HostKeyAlgorithms=ssh-ed25519 \
+            -o Ciphers=aes128-ctr \
+            -o MACs=hmac-sha2-256 \
             ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }} \
             "echo OK && whoami"
 
-
-
       - name: Rsync code to server
-        shell: bash
         run: |
           rsync -az --delete \
-            -e "ssh $SSH_OPTS" \
+            -e "ssh -p ${{ secrets.DEPLOY_PORT }} -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o KexAlgorithms=curve25519-sha256 -o HostKeyAlgorithms=ssh-ed25519 -o Ciphers=aes128-ctr -o MACs=hmac-sha2-256" \
             --exclude ".git" \
             --exclude ".github" \
             --exclude "__pycache__" \
             --exclude "*.pyc" \
             ./ \
             ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}:${{ secrets.DEPLOY_PATH }}/
-
-
 
       - name: Run deploy script
         run: |
