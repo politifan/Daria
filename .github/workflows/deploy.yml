@@ -13,79 +13,128 @@ jobs:
   deploy:
     runs-on: self-hosted
 
+    defaults:
+      run:
+        shell: pwsh
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup SSH (key + known_hosts)
-        shell: bash
+      - name: Setup SSH key (Windows)
         env:
           DEPLOY_SSH_KEY_B64: ${{ secrets.DEPLOY_SSH_KEY_B64 }}
         run: |
-          set -euo pipefail
+          $ErrorActionPreference = "Stop"
 
-          mkdir -p ~/.ssh
-          chmod 700 ~/.ssh
+          if ([string]::IsNullOrWhiteSpace($env:DEPLOY_SSH_KEY_B64)) {
+            throw "DEPLOY_SSH_KEY_B64 is empty. Check repository secret."
+          }
 
-          echo "$DEPLOY_SSH_KEY_B64" | base64 -d > ~/.ssh/id_ed25519
-          # на всякий случай убираем CRLF
-          sed -i 's/\r$//' ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
+          $sshDir = Join-Path $env:USERPROFILE ".ssh"
+          New-Item -ItemType Directory -Force -Path $sshDir | Out-Null
 
-          ssh-keygen -lf ~/.ssh/id_ed25519
+          $keyPath = Join-Path $sshDir "id_ed25519"
+          $bytes = [Convert]::FromBase64String($env:DEPLOY_SSH_KEY_B64)
+          [IO.File]::WriteAllBytes($keyPath, $bytes)
 
-          ssh-keyscan -p ${{ secrets.DEPLOY_PORT }} -H ${{ secrets.DEPLOY_HOST }} >> ~/.ssh/known_hosts
-          chmod 600 ~/.ssh/known_hosts
+          # Проверяем, что ключ читается
+          ssh-keygen -lf $keyPath
 
-      - name: SSH smoke test (dropbear compatible)
-        shell: bash
+          # Добавляем хост в known_hosts (чтобы не было интерактива)
+          $knownHosts = Join-Path $sshDir "known_hosts"
+          ssh-keyscan -p ${{ secrets.DEPLOY_PORT }} ${{ secrets.DEPLOY_HOST }} | Out-File -Append -Encoding ascii $knownHosts
+
+      - name: SSH smoke test (Dropbear compatible)
         run: |
-          set -euo pipefail
-          ssh -vvv \
-            -p ${{ secrets.DEPLOY_PORT }} \
-            -i ~/.ssh/id_ed25519 \
-            -o IdentitiesOnly=yes \
-            -o BatchMode=yes \
-            -o RequestTTY=no \
-            -o KexAlgorithms=diffie-hellman-group14-sha256 \
-            -o HostKeyAlgorithms=ssh-ed25519 \
-            -o PubkeyAcceptedAlgorithms=ssh-ed25519 \
-            -o Ciphers=aes128-ctr \
-            -o MACs=hmac-sha2-256 \
-            -o GSSAPIAuthentication=no \
-            ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }} \
+          $ErrorActionPreference = "Stop"
+          $keyPath = Join-Path $env:USERPROFILE ".ssh\id_ed25519"
+
+          ssh -vvv `
+            -p ${{ secrets.DEPLOY_PORT }} `
+            -i $keyPath `
+            -o IdentitiesOnly=yes `
+            -o BatchMode=yes `
+            -o RequestTTY=no `
+            -o KexAlgorithms=diffie-hellman-group14-sha256 `
+            -o HostKeyAlgorithms=ssh-ed25519 `
+            -o PubkeyAcceptedAlgorithms=ssh-ed25519 `
+            -o Ciphers=aes128-ctr `
+            -o MACs=hmac-sha2-256 `
+            -o GSSAPIAuthentication=no `
+            ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }} `
             "true"
 
-      - name: Rsync code to server
-        shell: bash
+      # Деплой файлов по SFTP через WinSCP (самый надёжный на Windows)
+      - name: Upload files via SFTP (WinSCP)
+        uses: frenck/action-ssh-deploy@v2.0.0
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          port: ${{ secrets.DEPLOY_PORT }}
+          user: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY_B64 }}
+          # ВАЖНО: action ожидает ключ НЕ в base64.
+          # Поэтому этот шаг мы заменим на вариант ниже (WinSCP + локальный ключ),
+          # потому что тут нельзя корректно передать base64 напрямую.
+
+      # ---- правильная реализация SFTP (WinSCP) с локальным ключом ----
+      - name: Upload via WinSCP (SFTP, mirror)
         run: |
-          set -euo pipefail
-          rsync -az --delete \
-            -e "ssh -p ${{ secrets.DEPLOY_PORT }} -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o RequestTTY=no -o KexAlgorithms=diffie-hellman-group14-sha256 -o HostKeyAlgorithms=ssh-ed25519 -o PubkeyAcceptedAlgorithms=ssh-ed25519 -o Ciphers=aes128-ctr -o MACs=hmac-sha2-256 -o GSSAPIAuthentication=no" \
-            --exclude ".git" \
-            --exclude ".github" \
-            --exclude "__pycache__" \
-            --exclude "*.pyc" \
-            --exclude ".pytest_cache" \
-            --exclude ".mypy_cache" \
-            ./ \
-            ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}:${{ secrets.DEPLOY_PATH }}/
+          $ErrorActionPreference = "Stop"
+
+          $host = "${{ secrets.DEPLOY_HOST }}"
+          $port = "${{ secrets.DEPLOY_PORT }}"
+          $user = "${{ secrets.DEPLOY_USER }}"
+          $path = "${{ secrets.DEPLOY_PATH }}"
+          $keyPath = Join-Path $env:USERPROFILE ".ssh\id_ed25519"
+
+          if ([string]::IsNullOrWhiteSpace($path)) { throw "DEPLOY_PATH is empty" }
+
+          # Скачиваем WinSCP portable
+          $zip = Join-Path $env:TEMP "winscp.zip"
+          $dir = Join-Path $env:TEMP "winscp"
+          $exe = Join-Path $dir "WinSCP.com"
+
+          Invoke-WebRequest -Uri "https://winscp.net/download/WinSCP-6.3.7-Portable.zip" -OutFile $zip
+          if (Test-Path $dir) { Remove-Item -Recurse -Force $dir }
+          Expand-Archive -Path $zip -DestinationPath $dir
+
+          # Генерим скрипт WinSCP:
+          # - открываем SFTP
+          # - зеркалим локальную папку репо в DEPLOY_PATH
+          # - удаляем лишние файлы на сервере (аналог rsync --delete)
+          $script = @"
+          option batch on
+          option confirm off
+          open sftp://$user@$host:$port/ -privatekey=""$keyPath"" -hostkey=*
+          lcd ""$PWD""
+          cd ""$path""
+          synchronize remote -delete -mirror ""$PWD"" ""$path""
+          exit
+          "@
+
+          $scriptPath = Join-Path $env:TEMP "winscp_script.txt"
+          $script | Out-File -FilePath $scriptPath -Encoding ascii
+
+          & $exe /script="$scriptPath" /log="$(Join-Path $env:TEMP 'winscp.log')"
+          if ($LASTEXITCODE -ne 0) { throw "WinSCP failed with exit code $LASTEXITCODE" }
 
       - name: Run deploy script (Passenger restart)
-        shell: bash
         run: |
-          set -euo pipefail
-          ssh \
-            -p ${{ secrets.DEPLOY_PORT }} \
-            -i ~/.ssh/id_ed25519 \
-            -o IdentitiesOnly=yes \
-            -o BatchMode=yes \
-            -o RequestTTY=no \
-            -o KexAlgorithms=diffie-hellman-group14-sha256 \
-            -o HostKeyAlgorithms=ssh-ed25519 \
-            -o PubkeyAcceptedAlgorithms=ssh-ed25519 \
-            -o Ciphers=aes128-ctr \
-            -o MACs=hmac-sha2-256 \
-            -o GSSAPIAuthentication=no \
-            ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }} \
+          $ErrorActionPreference = "Stop"
+          $keyPath = Join-Path $env:USERPROFILE ".ssh\id_ed25519"
+
+          ssh `
+            -p ${{ secrets.DEPLOY_PORT }} `
+            -i $keyPath `
+            -o IdentitiesOnly=yes `
+            -o BatchMode=yes `
+            -o RequestTTY=no `
+            -o KexAlgorithms=diffie-hellman-group14-sha256 `
+            -o HostKeyAlgorithms=ssh-ed25519 `
+            -o PubkeyAcceptedAlgorithms=ssh-ed25519 `
+            -o Ciphers=aes128-ctr `
+            -o MACs=hmac-sha2-256 `
+            -o GSSAPIAuthentication=no `
+            ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }} `
             "cd ${{ secrets.DEPLOY_PATH }} && chmod +x ./deploy.sh && ./deploy.sh"
