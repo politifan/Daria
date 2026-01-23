@@ -1,6 +1,9 @@
 const modals = document.querySelectorAll('[data-modal]');
 const modalFocusMap = new Map();
 
+const getModalByName = (name) =>
+  document.querySelector(`[data-modal="${name}"]`);
+
 const openModal = (modal, trigger) => {
   modalFocusMap.set(modal, document.activeElement);
   modal.classList.add('is-open');
@@ -37,21 +40,29 @@ const closeModal = (modal) => {
 };
 
 modals.forEach((modal) => {
-  const modalName = modal.getAttribute('data-modal');
-  if (!modalName) {
-    return;
-  }
-
-  const openButtons = document.querySelectorAll(`[data-modal-open="${modalName}"]`);
   const closeButtons = modal.querySelectorAll('[data-modal-close]');
-
-  openButtons.forEach((button) => {
-    button.addEventListener('click', () => openModal(modal, button));
-  });
 
   closeButtons.forEach((button) => {
     button.addEventListener('click', () => closeModal(modal));
   });
+});
+
+document.addEventListener('click', (event) => {
+  const trigger = event.target.closest('[data-modal-open]');
+  if (!trigger) {
+    return;
+  }
+  const modalName = trigger.getAttribute('data-modal-open');
+  const modal = getModalByName(modalName);
+  if (!modal) {
+    return;
+  }
+  event.preventDefault();
+  const openModalElement = document.querySelector('.modal.is-open');
+  if (openModalElement && openModalElement !== modal) {
+    closeModal(openModalElement);
+  }
+  openModal(modal, trigger);
 });
 
 document.addEventListener('keydown', (event) => {

@@ -486,6 +486,12 @@ body.modal-open {
   margin: 0;
 }
 
+.modal__cta {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
+
 .modal__subtitle {
   margin: 0;
   font-family: var(--font-display);
