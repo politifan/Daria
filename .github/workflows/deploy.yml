@@ -18,38 +18,32 @@ jobs:
 
       - name: Setup SSH
         shell: bash
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
         run: |
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
 
-          # ВАЖНО: используем heredoc, чтобы сохранить многострочный ключ
-          cat > ~/.ssh/id_ed25519 <<'KEY'${{ secrets.DEPLOY_SSH_KEY }}KEY
-
-          # Убираем CRLF на всякий случай (Windows)
-          sed -i 's/\r$//' ~/.ssh/id_ed25519
-
+          # Сохраняем ключ в файл корректно (многострочный secret)
+          printf "%s" "$DEPLOY_SSH_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
 
-          # Диагностика: убедимся, что ключ читается (покажет fingerprint)
+          # Проверка: ключ читается?
           ssh-keygen -lf ~/.ssh/id_ed25519
 
+          # known_hosts
           ssh-keyscan -p "${{ secrets.DEPLOY_PORT }}" -H "${{ secrets.DEPLOY_HOST }}" >> ~/.ssh/known_hosts
-      - name: Show key header (safe)
-        run: |
-          head -n 2 ~/.ssh/id_ed25519
-          tail -n 2 ~/.ssh/id_ed25519
-      - name: SSH smoke test (forced kex)
+          chmod 600 ~/.ssh/known_hosts
+    
+      - name: SSH smoke test
         run: |
           ssh -vvv \
             -p "${{ secrets.DEPLOY_PORT }}" \
             -i ~/.ssh/id_ed25519 \
             -o IdentitiesOnly=yes \
             -o BatchMode=yes \
-            -o KexAlgorithms=curve25519-sha256 \
-            -o HostKeyAlgorithms=ssh-ed25519 \
-            -o Ciphers=aes128-ctr \
             ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }} \
-            "echo OK && whoami && pwd"
+            "echo OK && whoami"
 
 
       - name: Rsync code to server
