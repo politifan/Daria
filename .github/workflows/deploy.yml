@@ -15,14 +15,28 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Show key header (safe)
+        run: |
+          head -n 2 ~/.ssh/id_ed25519
+          tail -n 2 ~/.ssh/id_ed25519
 
       - name: Setup SSH
         shell: bash
         run: |
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
-          printf "%s" "${{ secrets.DEPLOY_SSH_KEY }}" | tr -d '\r' > ~/.ssh/id_ed25519
+
+          # ВАЖНО: используем heredoc, чтобы сохранить многострочный ключ
+          cat > ~/.ssh/id_ed25519 <<'KEY'${{ secrets.DEPLOY_SSH_KEY }}KEY
+
+          # Убираем CRLF на всякий случай (Windows)
+          sed -i 's/\r$//' ~/.ssh/id_ed25519
+
           chmod 600 ~/.ssh/id_ed25519
+
+          # Диагностика: убедимся, что ключ читается (покажет fingerprint)
+          ssh-keygen -lf ~/.ssh/id_ed25519
+
           ssh-keyscan -p "${{ secrets.DEPLOY_PORT }}" -H "${{ secrets.DEPLOY_HOST }}" >> ~/.ssh/known_hosts
       - name: SSH smoke test (forced kex)
         run: |
