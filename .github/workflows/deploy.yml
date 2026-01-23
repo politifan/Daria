@@ -11,28 +11,24 @@ concurrency:
 
 jobs:
   deploy:
-    # Работает на self-hosted runner (Windows или Linux).
-    # Если хотите вернуть GitHub-hosted, замените на ubuntu-latest (но у вас, вероятно, блок по IP).
     runs-on: self-hosted
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # ---------------------------
-      # SSH setup (Linux)
-      # ---------------------------
-      - name: Setup SSH (Linux)
-        if: runner.os == 'Linux'
+      - name: Setup SSH (key + known_hosts)
         shell: bash
         env:
           DEPLOY_SSH_KEY_B64: ${{ secrets.DEPLOY_SSH_KEY_B64 }}
         run: |
           set -euo pipefail
+
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
 
           echo "$DEPLOY_SSH_KEY_B64" | base64 -d > ~/.ssh/id_ed25519
+          # на всякий случай убираем CRLF
           sed -i 's/\r$//' ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
 
@@ -41,64 +37,7 @@ jobs:
           ssh-keyscan -p ${{ secrets.DEPLOY_PORT }} -H ${{ secrets.DEPLOY_HOST }} >> ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
-
-      - name: Debug runner (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = "Continue"
-          Write-Host "Runner OS: $env:RUNNER_OS"
-          Write-Host "WhoAmI:"; whoami
-          Write-Host "PATH:"; $env:PATH
-          Write-Host "Commands:"
-          Get-Command ssh -ErrorAction SilentlyContinue | Format-List
-          Get-Command ssh-keygen -ErrorAction SilentlyContinue | Format-List
-          Get-Command ssh-keyscan -ErrorAction SilentlyContinue | Format-List
-          Write-Host "Secret length (b64): $($env:DEPLOY_SSH_KEY_B64.Length)"
-        env:
-          DEPLOY_SSH_KEY_B64: ${{ secrets.DEPLOY_SSH_KEY_B64 }}
-   
-      # ---------------------------
-      # SSH setup (Windows)
-      # Требования: установлен OpenSSH (обычно есть) и ssh-keyscan/ssh-keygen (обычно есть вместе с OpenSSH/Git).
-      # ---------------------------
-      - name: Setup SSH (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        env:
-          DEPLOY_SSH_KEY_B64: ${{ secrets.DEPLOY_SSH_KEY_B64 }}
-        run: |
-          $ErrorActionPreference = "Stop"
-
-          if ([string]::IsNullOrWhiteSpace($env:DEPLOY_SSH_KEY_B64)) {
-            throw "DEPLOY_SSH_KEY_B64 is empty. Check GitHub Secret name/value."
-          }
-
-          Write-Host "Checking ssh tools..."
-          if (-not (Get-Command ssh -ErrorAction SilentlyContinue)) { throw "ssh not found in PATH" }
-          if (-not (Get-Command ssh-keygen -ErrorAction SilentlyContinue)) { throw "ssh-keygen not found in PATH" }
-          if (-not (Get-Command ssh-keyscan -ErrorAction SilentlyContinue)) { throw "ssh-keyscan not found in PATH" }
-
-          $sshDir = Join-Path $env:USERPROFILE ".ssh"
-          New-Item -ItemType Directory -Force -Path $sshDir | Out-Null
-
-          $keyPath = Join-Path $sshDir "id_ed25519"
-          $bytes = [Convert]::FromBase64String($env:DEPLOY_SSH_KEY_B64)
-          [IO.File]::WriteAllBytes($keyPath, $bytes)
-
-          Write-Host "Key fingerprint:"
-          ssh-keygen -lf $keyPath
-
-          $knownHosts = Join-Path $sshDir "known_hosts"
-          ssh-keyscan -p ${{ secrets.DEPLOY_PORT }} ${{ secrets.DEPLOY_HOST }} | Out-File -Append -Encoding ascii $knownHosts
-          Write-Host "known_hosts updated."
-
-      # ---------------------------
-      # SSH smoke test (Linux)
-      # Dropbear-совместимые алгоритмы
-      # ---------------------------
-      - name: SSH smoke test (Linux, dropbear compatible)
-        if: runner.os == 'Linux'
+      - name: SSH smoke test (dropbear compatible)
         shell: bash
         run: |
           set -euo pipefail
@@ -117,41 +56,12 @@ jobs:
             ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }} \
             "true"
 
-      # ---------------------------
-      # SSH smoke test (Windows)
-      # ---------------------------
-      - name: SSH smoke test (Windows, dropbear compatible)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = "Stop"
-          $keyPath = Join-Path $env:USERPROFILE ".ssh\id_ed25519"
-
-          ssh -vvv `
-            -p ${{ secrets.DEPLOY_PORT }} `
-            -i $keyPath `
-            -o IdentitiesOnly=yes `
-            -o BatchMode=yes `
-            -o RequestTTY=no `
-            -o KexAlgorithms=diffie-hellman-group14-sha256 `
-            -o HostKeyAlgorithms=ssh-ed25519 `
-            -o PubkeyAcceptedAlgorithms=ssh-ed25519 `
-            -o Ciphers=aes128-ctr `
-            -o MACs=hmac-sha2-256 `
-            -o GSSAPIAuthentication=no `
-            ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }} `
-            "true"
-
-      # ---------------------------
-      # Deploy files (Linux) — rsync
-      # ---------------------------
-      - name: Sync code to server (Linux, rsync)
-        if: runner.os == 'Linux'
+      - name: Rsync code to server
         shell: bash
         run: |
           set -euo pipefail
           rsync -az --delete \
-            -e "ssh -p ${{ secrets.DEPLOY_PORT }} -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o KexAlgorithms=diffie-hellman-group14-sha256 -o HostKeyAlgorithms=ssh-ed25519 -o PubkeyAcceptedAlgorithms=ssh-ed25519 -o Ciphers=aes128-ctr -o MACs=hmac-sha2-256 -o GSSAPIAuthentication=no" \
+            -e "ssh -p ${{ secrets.DEPLOY_PORT }} -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o RequestTTY=no -o KexAlgorithms=diffie-hellman-group14-sha256 -o HostKeyAlgorithms=ssh-ed25519 -o PubkeyAcceptedAlgorithms=ssh-ed25519 -o Ciphers=aes128-ctr -o MACs=hmac-sha2-256 -o GSSAPIAuthentication=no" \
             --exclude ".git" \
             --exclude ".github" \
             --exclude "__pycache__" \
@@ -161,60 +71,7 @@ jobs:
             ./ \
             ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}:${{ secrets.DEPLOY_PATH }}/
 
-      # ---------------------------
-      # Deploy files (Windows) — tar over ssh (без rsync/scp)
-      # 1) очищаем каталог на сервере (только внутри DEPLOY_PATH)
-      # 2) заливаем архив потоком и распаковываем на сервере
-      # ---------------------------
-      - name: Sync code to server (Windows, tar over ssh)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = "Stop"
-          $keyPath = Join-Path $env:USERPROFILE ".ssh\id_ed25519"
-          $host = "${{ secrets.DEPLOY_HOST }}"
-          $user = "${{ secrets.DEPLOY_USER }}"
-          $port = "${{ secrets.DEPLOY_PORT }}"
-          $path = "${{ secrets.DEPLOY_PATH }}"
-
-          # Защита от пустого пути
-          if ([string]::IsNullOrWhiteSpace($path)) { throw "DEPLOY_PATH is empty" }
-          if ($path -eq "/" -or $path -eq "/*") { throw "Refusing to deploy to root" }
-
-          $sshBase = @(
-            "-p", $port,
-            "-i", $keyPath,
-            "-o", "IdentitiesOnly=yes",
-            "-o", "BatchMode=yes",
-            "-o", "RequestTTY=no",
-            "-o", "KexAlgorithms=diffie-hellman-group14-sha256",
-            "-o", "HostKeyAlgorithms=ssh-ed25519",
-            "-o", "PubkeyAcceptedAlgorithms=ssh-ed25519",
-            "-o", "Ciphers=aes128-ctr",
-            "-o", "MACs=hmac-sha2-256",
-            "-o", "GSSAPIAuthentication=no"
-          )
-
-          # Очистка каталога на сервере (только содержимое)
-          ssh @sshBase "$user@$host" "mkdir -p '$path' && cd '$path' && rm -rf ./* ./.??* || true"
-
-          # Упаковка и распаковка (исключаем мусор)
-          # Требования: tar на runner'е и tar на сервере (обычно есть).
-          tar -czf - `
-            --exclude=".git" `
-            --exclude=".github" `
-            --exclude="__pycache__" `
-            --exclude="*.pyc" `
-            --exclude=".pytest_cache" `
-            --exclude=".mypy_cache" `
-            . `
-            | ssh @sshBase "$user@$host" "tar -xzf - -C '$path'"
-
-      # ---------------------------
-      # Run deploy script (Passenger restart) — Linux
-      # ---------------------------
-      - name: Run deploy script (Linux)
-        if: runner.os == 'Linux'
+      - name: Run deploy script (Passenger restart)
         shell: bash
         run: |
           set -euo pipefail
@@ -231,29 +88,4 @@ jobs:
             -o MACs=hmac-sha2-256 \
             -o GSSAPIAuthentication=no \
             ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }} \
-            "cd ${{ secrets.DEPLOY_PATH }} && chmod +x ./deploy.sh && ./deploy.sh"
-
-      # ---------------------------
-      # Run deploy script (Passenger restart) — Windows
-      # ---------------------------
-      - name: Run deploy script (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = "Stop"
-          $keyPath = Join-Path $env:USERPROFILE ".ssh\id_ed25519"
-
-          ssh `
-            -p ${{ secrets.DEPLOY_PORT }} `
-            -i $keyPath `
-            -o IdentitiesOnly=yes `
-            -o BatchMode=yes `
-            -o RequestTTY=no `
-            -o KexAlgorithms=diffie-hellman-group14-sha256 `
-            -o HostKeyAlgorithms=ssh-ed25519 `
-            -o PubkeyAcceptedAlgorithms=ssh-ed25519 `
-            -o Ciphers=aes128-ctr `
-            -o MACs=hmac-sha2-256 `
-            -o GSSAPIAuthentication=no `
-            ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }} `
             "cd ${{ secrets.DEPLOY_PATH }} && chmod +x ./deploy.sh && ./deploy.sh"
