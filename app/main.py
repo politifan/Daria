@@ -30,5 +30,13 @@ def training(request: Request) -> HTMLResponse:
         {"request": request, "page_title": "Обучение — Профессия коллорист"},
     )
 
+
+@app.get("/portfolio", response_class=HTMLResponse)
+def portfolio(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(
+        "portfolio.html",
+        {"request": request, "page_title": "Портфолио — Профессия коллорист"},
+    )
+
 if __name__ == "__main__":
     run(app, host="127.0.0.1", port=8000)

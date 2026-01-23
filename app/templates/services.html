@@ -1,35 +1,34 @@
 {% extends "base.html" %}
 {% block content %}
-  <section>
+  <section class="hero" id="top">
     <div class="first_block">
-    <div class="hero__title-row">
-    <div class="name_and_service" style="margin-left:15px;">
-    <h1 style="font-size: 36px;">Daria Pavlova</h1>
-    <p class="service_name">Колорист</p>
-    </div>
-    <div class="city_and_img">
-    <p style="margin-right: 10px;">Волгоград</p>
-    <img
-      class="first_block__img"
-      src="{{ url_for('static', path='img/1.jpg') }}"
-      alt=""
-    />
-    </div>
-
-    </div>
-    <div class="two_fotos_and_text">
-    <img
-      class="first_block__img first_block__img--small"
-      src="{{ url_for('static', path='img/2.jpg') }}"
-      alt=""
-    />
-    <img
-      class="first_block__img first_block__img--small"
-      src="{{ url_for('static', path='img/3.jpg') }}"
-      alt=""
-    />
-    <p class="two_fotos_and_text__text">Про трепетный подход к каждому гостю</p>
-    </div>
+      <div class="hero__title-row">
+        <div class="name_and_service" style="margin-left:15px;">
+          <h1 style="font-size: 36px;">Daria Pavlova</h1>
+          <p class="service_name">Колорист</p>
+        </div>
+        <div class="city_and_img">
+          <p style="margin-right: 10px;">Волгоград</p>
+          <img
+            class="first_block__img"
+            src="{{ url_for('static', path='img/1.jpg') }}"
+            alt=""
+          />
+        </div>
+      </div>
+      <div class="two_fotos_and_text">
+        <img
+          class="first_block__img first_block__img--small"
+          src="{{ url_for('static', path='img/2.jpg') }}"
+          alt=""
+        />
+        <img
+          class="first_block__img first_block__img--small"
+          src="{{ url_for('static', path='img/3.jpg') }}"
+          alt=""
+        />
+        <p class="two_fotos_and_text__text">Про трепетный подход к каждому гостю</p>
+      </div>
     </div>
     <div class="services_actions">
       <button class="action_btn action_btn--dark" type="button" data-modal-open="booking">
@@ -45,61 +44,256 @@
     <p class="image_caption">
       Наша команда любит свою работу и считает что она должна приносить удовольствие нам и нашим клиентам
     </p>
+  </section>
+
+  <section class="services_section" id="services">
     <div class="services_heading">
       <h1>Услуги</h1>
       <span class="services_heading__script">Price List</span>
-    <div class="service" style="margin-top: 20px;">
-      <div class="num_name">
-        <p>(01)</p>
-        <p>Окрашивание</p>
-      </div>
     </div>
-    <div class="service">
-      <div class="num_name">
-        <p>(02)</p>
-        <p>Оформление бровей</p>
-      </div>
+    <div class="services_list">
+      <article class="service">
+        <div class="service__info">
+          <p class="service__index">(01)</p>
+          <h3 class="service__title">Окрашивание</h3>
+        </div>
+        <p class="service__price">от 3 500 руб.</p>
+        <p class="service__benefit">
+          При первичном визите дарим спа уход от линейки Karseell. Полный кейс разбора домашнего ухода
+          в подарок, без привязки к бренду.
+        </p>
+      </article>
+      <article class="service">
+        <div class="service__info">
+          <p class="service__index">(02)</p>
+          <h3 class="service__title">Оформление бровей</h3>
+        </div>
+        <p class="service__price">от 800 руб.</p>
+        <p class="service__benefit"></p>
+      </article>
+      <article class="service">
+        <div class="service__info">
+          <p class="service__index">(03)</p>
+          <h3 class="service__title">Наращивание волос</h3>
+        </div>
+        <p class="service__price">от 8 000 руб.</p>
+        <p class="service__benefit"></p>
+      </article>
+      <article class="service">
+        <div class="service__info">
+          <p class="service__index">(04)</p>
+          <h3 class="service__title">Ботокс, Кератин, Нанопластика</h3>
+        </div>
+        <p class="service__price">от 2 500 руб.</p>
+        <p class="service__benefit"></p>
+      </article>
+      <article class="service">
+        <div class="service__info">
+          <p class="service__index">(05)</p>
+          <h3 class="service__title">Профессиональная продукция по уходу</h3>
+        </div>
+        <p class="service__price">от 500 руб.</p>
+        <p class="service__benefit"></p>
+      </article>
     </div>
-    <div class="service">
-      <div class="num_name">
-        <p>(03)</p>
-        <p>Наращивание волос</p>
-      </div>
+  </section>
+
+  <section class="booking_section" id="booking">
+    <div class="services_heading">
+      <h1>Онлайн-запись</h1>
+      <span class="services_heading__script">Book Now</span>
     </div>
-    <div class="service">
-      <div class="num_name">
-        <p>(04)</p>
-        <p>Ботокс, Кератин, Нанопластика</p>
+    <p class="section_intro">
+      Заполните форму, чтобы мы могли подготовить для вас персональное предложение и время визита.
+    </p>
+    <form class="booking_form" aria-label="Форма онлайн-записи">
+      <label class="form_field">
+        <span class="form_label">Имя</span>
+        <input class="form_input" type="text" name="name" placeholder="Ваше имя" />
+      </label>
+      <label class="form_field">
+        <span class="form_label">Телефон</span>
+        <input class="form_input" type="tel" name="phone" placeholder="+7 (___) ___-__-__" />
+      </label>
+      <label class="form_field">
+        <span class="form_label">Услуга</span>
+        <select class="form_select" name="service">
+          <option value="">Выберите услугу</option>
+          <option>Окрашивание</option>
+          <option>Оформление бровей</option>
+          <option>Наращивание волос</option>
+          <option>Ботокс / Кератин / Нанопластика</option>
+          <option>Консультация по уходу</option>
+        </select>
+      </label>
+      <label class="form_field">
+        <span class="form_label">Комментарий</span>
+        <textarea class="form_textarea" name="comment" rows="3" placeholder="Пожелания по времени или образу"></textarea>
+      </label>
+      <div class="booking_actions">
+        <button class="action_btn action_btn--dark" type="button" data-modal-open="booking">
+          Записаться онлайн
+        </button>
+        <a class="action_btn action_btn--light" href="tel:+79026510696">Позвонить</a>
       </div>
+      <p class="booking_note">Мы свяжемся с вами в течение дня и подтвердим запись.</p>
+    </form>
+  </section>
+
+  <section class="portfolio_preview" id="portfolio">
+    <div class="services_heading">
+      <h1>Портфолио</h1>
+      <span class="services_heading__script">Before / After</span>
     </div>
-    <div class="service">
-      <div class="num_name">
-        <p style="align-self: center;">(05)</p>
-        <p>Большой выбор профессиональной продукции по уходу за волосами</p>
-      </div>
-    </div>
+    <p class="section_intro">До и после по ключевым направлениям: цвет, брови, наращивание.</p>
+    <div class="portfolio_grid">
+      <figure class="portfolio_card">
+        <div class="portfolio_pair">
+          <div class="portfolio_frame">
+            <span class="portfolio_badge">До</span>
+            <img src="{{ url_for('static', path='img/1.jpg') }}" alt="Окрашивание до" />
+          </div>
+          <div class="portfolio_frame">
+            <span class="portfolio_badge">После</span>
+            <img src="{{ url_for('static', path='img/2.jpg') }}" alt="Окрашивание после" />
+          </div>
+        </div>
+        <figcaption class="portfolio_caption">Окрашивание</figcaption>
+      </figure>
+      <figure class="portfolio_card">
+        <div class="portfolio_pair">
+          <div class="portfolio_frame">
+            <span class="portfolio_badge">До</span>
+            <img src="{{ url_for('static', path='img/4.png') }}" alt="Оформление бровей до" />
+          </div>
+          <div class="portfolio_frame">
+            <span class="portfolio_badge">После</span>
+            <img src="{{ url_for('static', path='img/5.png') }}" alt="Оформление бровей после" />
+          </div>
+        </div>
+        <figcaption class="portfolio_caption">Оформление бровей</figcaption>
+      </figure>
+      <figure class="portfolio_card">
+        <div class="portfolio_pair">
+          <div class="portfolio_frame">
+            <span class="portfolio_badge">До</span>
+            <img src="{{ url_for('static', path='img/img1.jpg') }}" alt="Наращивание до" />
+          </div>
+          <div class="portfolio_frame">
+            <span class="portfolio_badge">После</span>
+            <img src="{{ url_for('static', path='img/img2.jpg') }}" alt="Наращивание после" />
+          </div>
+        </div>
+        <figcaption class="portfolio_caption">Наращивание волос</figcaption>
+      </figure>
     </div>
     <div class="services_actions">
-      <button class="action_btn action_btn--dark" type="button" data-modal-open="booking">
-        Записаться
-      </button>
+      <a class="action_btn action_btn--dark" href="/portfolio">Смотреть все работы</a>
     </div>
-    <div class="photo_collage">
-      <div class="photo_collage__row photo_collage__row--three">
-        <img src="{{ url_for('static', path='img/4.png') }}" alt="" />
-        <img src="{{ url_for('static', path='img/5.jpg') }}" alt="" />
-        <img src="{{ url_for('static', path='img/6.jpg') }}" alt="" />
-      </div>
-      <div class="photo_collage__row photo_collage__row--two">
-        <img src="{{ url_for('static', path='img/7.png') }}" alt="" />
-        <img src="{{ url_for('static', path='img/8.jpg') }}" alt="" />
-      </div>
-    </div>
-    <p class="calligraphy_text" style="font-family: var(--font-body)">Мы любим дарить красоту и радовать Вас улыбкой</p>
-    <img
-      class="full_width_img"
-      src="{{ url_for('static', path='img/10.jpg') }}"
-      alt=""
-    />
   </section>
+
+  <div class="photo_collage">
+    <div class="photo_collage__row photo_collage__row--three">
+      <img src="{{ url_for('static', path='img/4.png') }}" alt="" />
+      <img src="{{ url_for('static', path='img/5.jpg') }}" alt="" />
+      <img src="{{ url_for('static', path='img/6.jpg') }}" alt="" />
+    </div>
+    <div class="photo_collage__row photo_collage__row--two">
+      <img src="{{ url_for('static', path='img/7.png') }}" alt="" />
+      <img src="{{ url_for('static', path='img/8.jpg') }}" alt="" />
+    </div>
+  </div>
+
+  <section class="reviews" id="reviews">
+    <div class="services_heading">
+      <h1>Отзывы</h1>
+      <span class="services_heading__script">Clients</span>
+    </div>
+    <p class="section_intro">
+      Реальные впечатления клиентов из социальных сетей и профилей на картах.
+    </p>
+    <div class="reviews_links">
+      <a class="reviews_link" href="https://www.instagram.com/pavlova_volshebstvo?igsh=bXJvM2dzNThqamJu">
+        Instagram
+      </a>
+      <a class="reviews_link" href="https://yandex.ru/maps">Яндекс Карты</a>
+    </div>
+    <div class="reviews_grid">
+      <article class="review_card">
+        <p class="review_card__text">
+          "Сложное окрашивание сделали очень бережно, волосы мягкие, тон ровный. Получила подробный план ухода."
+        </p>
+        <div class="review_card__meta">
+          <span class="review_card__name">Марина · окрашивание</span>
+          <span class="review_card__rating">★★★★★</span>
+        </div>
+      </article>
+      <article class="review_card">
+        <p class="review_card__text">
+          "Записываюсь заранее, всегда объясняют этапы. Брови держатся аккуратно, форма именно моя."
+        </p>
+        <div class="review_card__meta">
+          <span class="review_card__name">Екатерина · брови</span>
+          <span class="review_card__rating">★★★★★</span>
+        </div>
+      </article>
+      <article class="review_card">
+        <p class="review_card__text">
+          "Наращивание комфортное, капсулы почти не ощущаются. Через месяц все выглядит как в день процедуры."
+        </p>
+        <div class="review_card__meta">
+          <span class="review_card__name">Ольга · наращивание</span>
+          <span class="review_card__rating">★★★★★</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="contacts" id="contacts">
+    <div class="services_heading">
+      <h1>Контакты</h1>
+      <span class="services_heading__script">Contact</span>
+    </div>
+    <div class="contacts_grid">
+      <div class="contacts_card">
+        <h3 class="contacts_title">Студия</h3>
+        <ul class="contacts_list">
+          <li class="contacts_item">
+            Телефон: <a href="tel:+79026510696">+7 (902) 651-06-96</a>
+          </li>
+          <li class="contacts_item">
+            Адрес: Волгоград, Центральный район (точный адрес после записи)
+          </li>
+          <li class="contacts_item">Часы работы: ежедневно 10:00–20:00</li>
+        </ul>
+        <div class="contacts_actions">
+          <a
+            class="action_btn action_btn--light"
+            href="https://www.instagram.com/pavlova_volshebstvo?igsh=bXJvM2dzNThqamJu"
+          >
+            Instagram
+          </a>
+          <a class="action_btn action_btn--light" href="https://vk.com/">VK</a>
+        </div>
+      </div>
+      <div class="contacts_card">
+        <iframe
+          class="contacts_map"
+          title="Карта"
+          src="https://www.google.com/maps?q=%D0%92%D0%BE%D0%BB%D0%B3%D0%BE%D0%B3%D1%80%D0%B0%D0%B4&output=embed"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+        ></iframe>
+      </div>
+    </div>
+  </section>
+
+  <p class="calligraphy_text" style="font-family: var(--font-body)">
+    Мы любим дарить красоту и радовать Вас улыбкой
+  </p>
+  <img
+    class="full_width_img"
+    src="{{ url_for('static', path='img/10.jpg') }}"
+    alt=""
+  />
 {% endblock %}
