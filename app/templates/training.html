@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block content %}
+  <section class="training">
+    <div class="services_heading">
+      <h1>Обучение</h1>
+      <span class="services_heading__script">Courses</span>
+    </div>
+    <div class="training_grid">
+      <article class="training_card">
+        <img
+          class="training_photo"
+          src="{{ url_for('static', path='img/img1.jpg') }}"
+          alt=""
+        />
+        <div class="training_item training_item--text">
+          <p class="training_item__index">(01)</p>
+          <h3 class="training_item__title">Колористика с 0</h3>
+          <p class="training_item__text">Длительность обучения 3 дня</p>
+          <button
+            class="action_btn action_btn--dark"
+            type="button"
+            data-modal-open="training"
+            data-modal-content="course-1"
+          >
+            Подробнее
+          </button>
+        </div>
+      </article>
+      <article class="training_card">
+        <img
+          class="training_photo"
+          src="{{ url_for('static', path='img/img3.jpg') }}"
+          alt=""
+        />
+        <div class="training_item training_item--text">
+          <p class="training_item__index">(02)</p>
+          <h3 class="training_item__title">Реконструкция волос</h3>
+          <p class="training_item__subtitle">Ботокс/Кератиновое выпрямление</p>
+          <p class="training_item__text">
+            Длительность обучения 1 день
+          </p>
+          <button
+            class="action_btn action_btn--dark"
+            type="button"
+            data-modal-open="training"
+            data-modal-content="course-2"
+          >
+            Подробнее
+          </button>
+        </div>
+      </article>
+      <article class="training_card">
+        <img
+          class="training_photo"
+          src="{{ url_for('static', path='img/img4.jpg') }}"
+          alt=""
+        />
+        <div class="training_item training_item--text">
+          <p class="training_item__index">(03)</p>
+          <h3 class="training_item__title">Наращивание волос</h3>
+          <p class="training_item__text">
+            Длительность обучения 1 день
+          </p>
+          <button
+            class="action_btn action_btn--dark"
+            type="button"
+            data-modal-open="training"
+            data-modal-content="course-3"
+          >
+            Подробнее
+          </button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <div class="training_modal_content" hidden>
+    <template data-modal-content="course-1">
+      <h3 class="modal__subtitle">Обучение по колористике с нуля: стань мастером цвета!</h3>
+      <p>
+        Ты всегда мечтал(а) создавать потрясающие образы с помощью цвета? Приглашаем тебя
+        на наш интенсивный курс по колористике, который пройдет всего за три дня!
+      </p>
+      <p><strong>Стоимость: 30 000 рублей</strong></p>
+      <p><strong>Длительность: 3 дня</strong></p>
+      <p>На курсе ты научишься:</p>
+      <ul>
+        <li>Основам теории цвета и его восприятия</li>
+        <li>Техникам смешивания и нанесения красок</li>
+        <li>Коррекции цвета и работе с различными типами волос</li>
+        <li>Созданию индивидуальных цветовых решений для клиентов</li>
+        <li>Современным трендам в колористике</li>
+      </ul>
+      <p>
+        По окончании обучения ты получишь сертификат, подтверждающий твои знания и навыки, что
+        поможет тебе начать карьеру в индустрии красоты или повысить свою квалификацию!
+      </p>
+      <p>
+        Не упусти возможность стать профессионалом в колористике! Запишись на обучение прямо
+        сейчас — количество мест ограничено!
+      </p>
+      <p>Преобрази мир вокруг себя с помощью цвета!</p>
+    </template>
+    <template data-modal-content="course-2">
+      <h3 class="modal__subtitle">Обучение по кератиновому выпрямлению и ботоксу для волос!</h3>
+      <p>
+        Хотите освоить популярные техники кератинового выпрямления и ботокса для волос? Приглашаем
+        вас на наш однодневный интенсивный курс, где вы получите все необходимые знания и навыки
+        для успешной работы в этой востребованной области!
+      </p>
+      <p><strong>Стоимость обучения: 12 000 рублей</strong></p>
+      <p><strong>Длительность: 1 день</strong></p>
+      <p>На курсе вы узнаете:</p>
+      <ul>
+        <li>Основы технологии кератинового выпрямления и ботокса для волос</li>
+        <li>Правила подготовки волос перед процедурой</li>
+        <li>Техники нанесения и обработки</li>
+        <li>Советы по уходу за волосами после процедур</li>
+        <li>Ответы на часто задаваемые вопросы клиентов</li>
+      </ul>
+      <p>
+        По окончании курса вы получите сертификат, который подтвердит ваши новые навыки и откроет
+        двери к успешной карьере в индустрии красоты!
+      </p>
+      <p>
+        Не упустите шанс стать экспертом в кератиновом выпрямлении и ботокса для волос! Запишитесь
+        на обучение прямо сейчас — количество мест ограничено!
+      </p>
+      <p>Преобразите волосы ваших клиентов с помощью профессиональных техник!</p>
+    </template>
+    <template data-modal-content="course-3">
+      <h3 class="modal__subtitle">Обучение наращиванию волос: стань мастером в своей сфере!</h3>
+      <p>
+        Ты мечтаешь освоить новую профессию и повысить свои доходы? Приглашаем тебя на уникальное
+        обучение по наращиванию волос!
+      </p>
+      <p><strong>Стоимость: 12 000 рублей за день</strong></p>
+      <p>На нашем курсе ты узнаешь:</p>
+      <ul>
+        <li>Основы технологии наращивания волос</li>
+        <li>Разнообразные методы и техники</li>
+        <li>Как правильно подбирать волосы для клиентов</li>
+        <li>Советы по уходу за наращенными волосами</li>
+        <li>Маркетинг и продвижение своих услуг</li>
+      </ul>
+      <p>
+        После завершения обучения ты получишь сертификат, который подтвердит твои навыки и откроет
+        новые возможности для трудоустройства или создания собственного бизнеса!
+      </p>
+      <p>
+        Не упусти шанс изменить свою жизнь! Запишись на обучение прямо сейчас, количество мест
+        ограничено!
+      </p>
+    </template>
+  </div>
+{% endblock %}

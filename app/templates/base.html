@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ page_title or "Landing" }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@400;600&family=Great+Vibes&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}" />
+  </head>
+  <body>
+    <header class="header">
+      <nav class="nav">
+        <a href="/" class="nav__link">Услуги</a>
+        <a href="/training" class="nav__link">Обучение</a>
+      </nav>
+    </header>
+
+    <main class="container">
+      {% block content %}{% endblock %}
+    </main>
+
+    <div class="modal" data-modal="booking" aria-hidden="true">
+      <div class="modal__backdrop" data-modal-close></div>
+      <div class="modal__dialog" role="dialog" aria-modal="true" aria-label="Запись">
+        <button class="modal__close" type="button" data-modal-close aria-label="Закрыть">
+          &times;
+        </button>
+        <h2 class="modal__title">Выберите способ связи</h2>
+        <div class="modal__options">
+          <a class="modal__option" href="https://max.ru/u/f9LHodD0cOLlk1PVFWBHn9DfjpB_XzDGiTlZq32diY49nbKdpDPxpc2RhuE">Макс</a>
+          <a class="modal__option" href="https://t.me/stilist34Daria">Телеграм</a>
+          <a class="modal__option" href="https://wa.me/79026510696">Whatsapp</a>
+          <a class="modal__option" href="https://www.instagram.com/pavlova_volshebstvo?igsh=bXJvM2dzNThqamJu">Instagram</a>
+        </div>
+        <div class="modal__signature">
+          <p>Pavlova Daria</p>
+          <p>Hair Studio</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal modal--dark" data-modal="training" aria-hidden="true">
+      <div class="modal__backdrop" data-modal-close></div>
+      <div class="modal__dialog" role="dialog" aria-modal="true" aria-label="Описание курса">
+        <button class="modal__close" type="button" data-modal-close aria-label="Закрыть">
+          &times;
+        </button>
+        <div class="modal__body"></div>
+      </div>
+    </div>
+
+    <footer class="footer">
+
+      <div class="footer__left">
+        <h1 class="footer__title">Контакты</h1>
+        <div class="contacts_actions">
+          <a class="action_btn action_btn--light" href="https://max.ru/u/f9LHodD0cOLlk1PVFWBHn9DfjpB_XzDGiTlZq32diY49nbKdpDPxpc2RhuE">Макс</a>
+          <a class="action_btn action_btn--light" href="https://t.me/stilist34Daria">Телеграм</a>
+          <a class="action_btn action_btn--light" href="https://wa.me/79026510696">Whatsapp</a>
+          <a class="action_btn action_btn--light" href="https://www.instagram.com/pavlova_volshebstvo?igsh=bXJvM2dzNThqamJu">Instagram</a>
+        </div>
+      </div>
+      <div class="footer__right">
+        <img
+          class="footer__img"
+          src="{{ url_for('static', path='img/9.png') }}"
+          alt=""
+        />
+      </div>
+    </footer>
+
+    <script src="{{ url_for('static', path='js/main.js') }}"></script>
+  </body>
+</html>

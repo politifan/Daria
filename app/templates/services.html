@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block content %}
+  <section>
+    <div class="first_block">
+    <div class="hero__title-row">
+    <div class="name_and_service" style="margin-left:15px;">
+    <h1 style="font-size: 36px;">Daria Pavlova</h1>
+    <p class="service_name">Колорист</p>
+    </div>
+    <div class="city_and_img">
+    <p style="margin-right: 10px;">Волгоград</p>
+    <img
+      class="first_block__img"
+      src="{{ url_for('static', path='img/1.jpg') }}"
+      alt=""
+    />
+    </div>
+
+    </div>
+    <div class="two_fotos_and_text">
+    <img
+      class="first_block__img first_block__img--small"
+      src="{{ url_for('static', path='img/2.jpg') }}"
+      alt=""
+    />
+    <img
+      class="first_block__img first_block__img--small"
+      src="{{ url_for('static', path='img/3.jpg') }}"
+      alt=""
+    />
+    <p class="two_fotos_and_text__text">Про трепетный подход к каждому гостю</p>
+    </div>
+    </div>
+    <div class="services_actions">
+      <button class="action_btn action_btn--dark" type="button" data-modal-open="booking">
+        Записаться
+      </button>
+      <button class="action_btn action_btn--light" type="button">Обучение</button>
+    </div>
+    <p class="calligraphy_text">Для нас волосы - это искусство</p>
+    <video class="full_width_img" autoplay muted loop playsinline preload="auto">
+      <source src="{{ url_for('static', path='videos/video.mp4') }}" type="video/mp4" />
+      Ваш браузер не поддерживает видео.
+    </video>
+    <p class="image_caption">
+      Наша команда любит свою работу и считает что она должна приносить удовольствие нам и нашим клиентам
+    </p>
+    <div class="services_heading">
+      <h1>Услуги</h1>
+      <span class="services_heading__script">Price List</span>
+    <div class="service" style="margin-top: 20px;">
+      <div class="num_name">
+        <p>(01)</p>
+        <p>Окрашивание</p>
+      </div>
+    </div>
+    <div class="service">
+      <div class="num_name">
+        <p>(02)</p>
+        <p>Оформление бровей</p>
+      </div>
+    </div>
+    <div class="service">
+      <div class="num_name">
+        <p>(03)</p>
+        <p>Наращивание волос</p>
+      </div>
+    </div>
+    <div class="service">
+      <div class="num_name">
+        <p>(04)</p>
+        <p>Ботокс, Кератин, Нанопластика</p>
+      </div>
+    </div>
+    <div class="service">
+      <div class="num_name">
+        <p style="align-self: center;">(05)</p>
+        <p>Большой выбор профессиональной продукции по уходу за волосами</p>
+      </div>
+    </div>
+    </div>
+    <div class="services_actions">
+      <button class="action_btn action_btn--dark" type="button" data-modal-open="booking">
+        Записаться
+      </button>
+    </div>
+    <div class="photo_collage">
+      <div class="photo_collage__row photo_collage__row--three">
+        <img src="{{ url_for('static', path='img/4.png') }}" alt="" />
+        <img src="{{ url_for('static', path='img/5.jpg') }}" alt="" />
+        <img src="{{ url_for('static', path='img/6.jpg') }}" alt="" />
+      </div>
+      <div class="photo_collage__row photo_collage__row--two">
+        <img src="{{ url_for('static', path='img/7.png') }}" alt="" />
+        <img src="{{ url_for('static', path='img/8.jpg') }}" alt="" />
+      </div>
+    </div>
+    <p class="calligraphy_text" style="font-family: var(--font-body)">Мы любим дарить красоту и радовать Вас улыбкой</p>
+    <img
+      class="full_width_img"
+      src="{{ url_for('static', path='img/10.jpg') }}"
+      alt=""
+    />
+  </section>
+{% endblock %}

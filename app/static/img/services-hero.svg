@@ -1,0 +1,18 @@
+<svg width="520" height="520" viewBox="0 0 520 520" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="g" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(320 220) rotate(135) scale(380)">
+      <stop stop-color="#FFB7C8"/>
+      <stop offset="0.55" stop-color="#C8B6FF"/>
+      <stop offset="1" stop-color="#BDE0FE" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="blur" x="-120" y="-120" width="760" height="760" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+  </defs>
+  <g filter="url(#blur)">
+    <circle cx="320" cy="220" r="220" fill="url(#g)"/>
+    <circle cx="360" cy="320" r="120" fill="#FFC8DD" fill-opacity="0.55"/>
+    <circle cx="240" cy="300" r="140" fill="#BDE0FE" fill-opacity="0.45"/>
+  </g>
+</svg>
+
