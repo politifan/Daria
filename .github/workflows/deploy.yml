@@ -41,6 +41,23 @@ jobs:
           ssh-keyscan -p ${{ secrets.DEPLOY_PORT }} -H ${{ secrets.DEPLOY_HOST }} >> ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
+
+      - name: Debug runner (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Continue"
+          Write-Host "Runner OS: $env:RUNNER_OS"
+          Write-Host "WhoAmI:"; whoami
+          Write-Host "PATH:"; $env:PATH
+          Write-Host "Commands:"
+          Get-Command ssh -ErrorAction SilentlyContinue | Format-List
+          Get-Command ssh-keygen -ErrorAction SilentlyContinue | Format-List
+          Get-Command ssh-keyscan -ErrorAction SilentlyContinue | Format-List
+          Write-Host "Secret length (b64): $($env:DEPLOY_SSH_KEY_B64.Length)"
+        env:
+          DEPLOY_SSH_KEY_B64: ${{ secrets.DEPLOY_SSH_KEY_B64 }}
+   
       # ---------------------------
       # SSH setup (Windows)
       # Требования: установлен OpenSSH (обычно есть) и ssh-keyscan/ssh-keygen (обычно есть вместе с OpenSSH/Git).
@@ -53,6 +70,15 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
 
+          if ([string]::IsNullOrWhiteSpace($env:DEPLOY_SSH_KEY_B64)) {
+            throw "DEPLOY_SSH_KEY_B64 is empty. Check GitHub Secret name/value."
+          }
+
+          Write-Host "Checking ssh tools..."
+          if (-not (Get-Command ssh -ErrorAction SilentlyContinue)) { throw "ssh not found in PATH" }
+          if (-not (Get-Command ssh-keygen -ErrorAction SilentlyContinue)) { throw "ssh-keygen not found in PATH" }
+          if (-not (Get-Command ssh-keyscan -ErrorAction SilentlyContinue)) { throw "ssh-keyscan not found in PATH" }
+
           $sshDir = Join-Path $env:USERPROFILE ".ssh"
           New-Item -ItemType Directory -Force -Path $sshDir | Out-Null
 
@@ -60,10 +86,12 @@ jobs:
           $bytes = [Convert]::FromBase64String($env:DEPLOY_SSH_KEY_B64)
           [IO.File]::WriteAllBytes($keyPath, $bytes)
 
+          Write-Host "Key fingerprint:"
           ssh-keygen -lf $keyPath
 
           $knownHosts = Join-Path $sshDir "known_hosts"
           ssh-keyscan -p ${{ secrets.DEPLOY_PORT }} ${{ secrets.DEPLOY_HOST }} | Out-File -Append -Encoding ascii $knownHosts
+          Write-Host "known_hosts updated."
 
       # ---------------------------
       # SSH smoke test (Linux)
