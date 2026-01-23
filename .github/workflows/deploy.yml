@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
 
     steps:
       - name: Checkout
@@ -39,7 +39,7 @@ jobs:
           chmod 600 ~/.ssh/known_hosts
 
       # Try the most compatible KEX first (Dropbear often works best with group14)
-      - name: SSH smoke test (dropbear group14 sha256)
+      - name: SSH smoke test (no PTY)
         shell: bash
         run: |
           set -euo pipefail
@@ -48,14 +48,15 @@ jobs:
             -i ~/.ssh/id_ed25519 \
             -o IdentitiesOnly=yes \
             -o BatchMode=yes \
+            -o RequestTTY=no \
             -o KexAlgorithms=diffie-hellman-group14-sha256 \
             -o HostKeyAlgorithms=ssh-ed25519 \
             -o PubkeyAcceptedAlgorithms=ssh-ed25519 \
             -o Ciphers=aes128-ctr \
             -o MACs=hmac-sha2-256 \
-            -o GSSAPIAuthentication=no \
             ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }} \
-            "echo OK && whoami"
+            true
+
 
 
       - name: Rsync code to server
