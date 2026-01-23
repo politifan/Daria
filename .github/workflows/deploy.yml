@@ -2,7 +2,7 @@ name: Deploy (FastAPI via Passenger)
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "master"]
 
 concurrency:
   group: deploy-main
