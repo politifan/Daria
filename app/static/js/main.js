@@ -1,4 +1,3 @@
-const modals = document.querySelectorAll('[data-modal]');
 const modalFocusMap = new Map();
 
 const getModalByName = (name) =>
@@ -28,48 +27,64 @@ const openModal = (modal, trigger) => {
   }
 };
 
-const closeModal = (modal) => {
+const closeModal = (modal, options = {}) => {
+  const { restoreFocus = true } = options;
   modal.classList.remove('is-open');
   modal.setAttribute('aria-hidden', 'true');
-  document.body.classList.remove('modal-open');
-  const lastFocusedElement = modalFocusMap.get(modal);
-  if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
-    lastFocusedElement.focus();
+  if (!document.querySelector('.modal.is-open')) {
+    document.body.classList.remove('modal-open');
+  }
+  if (restoreFocus) {
+    const lastFocusedElement = modalFocusMap.get(modal);
+    if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+      lastFocusedElement.focus();
+    }
   }
   modalFocusMap.delete(modal);
 };
 
-modals.forEach((modal) => {
-  const closeButtons = modal.querySelectorAll('[data-modal-close]');
-
-  closeButtons.forEach((button) => {
-    button.addEventListener('click', () => closeModal(modal));
-  });
-});
-
 document.addEventListener('click', (event) => {
-  const trigger = event.target.closest('[data-modal-open]');
-  if (!trigger) {
+  const target = event.target instanceof Element
+    ? event.target
+    : event.target.parentElement;
+  if (!target) {
     return;
   }
-  const modalName = trigger.getAttribute('data-modal-open');
+
+  const closeTrigger = target.closest('[data-modal-close]');
+  if (closeTrigger) {
+    const modal = closeTrigger.closest('[data-modal]');
+    if (modal) {
+      event.preventDefault();
+      closeModal(modal);
+    }
+    return;
+  }
+
+  const openTrigger = target.closest('[data-modal-open]');
+  if (!openTrigger) {
+    return;
+  }
+  const modalName = openTrigger.getAttribute('data-modal-open');
   const modal = getModalByName(modalName);
   if (!modal) {
     return;
   }
   event.preventDefault();
-  const openModalElement = document.querySelector('.modal.is-open');
-  if (openModalElement && openModalElement !== modal) {
-    closeModal(openModalElement);
-  }
-  openModal(modal, trigger);
+  document.querySelectorAll('.modal.is-open').forEach((openModalElement) => {
+    if (openModalElement !== modal) {
+      closeModal(openModalElement, { restoreFocus: false });
+    }
+  });
+  openModal(modal, openTrigger);
 });
 
 document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape') {
     return;
   }
-  const openModalElement = document.querySelector('.modal.is-open');
+  const openModals = document.querySelectorAll('.modal.is-open');
+  const openModalElement = openModals[openModals.length - 1];
   if (openModalElement) {
     closeModal(openModalElement);
   }
