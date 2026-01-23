@@ -3,6 +3,7 @@ name: Deploy (FastAPI via Passenger)
 on:
   push:
     branches: ["main", "master"]
+  workflow_dispatch:
 
 concurrency:
   group: deploy-main
@@ -16,11 +17,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup SSH
+      - name: Setup SSH (key + known_hosts)
         shell: bash
         env:
           DEPLOY_SSH_KEY_B64: ${{ secrets.DEPLOY_SSH_KEY_B64 }}
         run: |
+          set -euo pipefail
+
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
 
@@ -28,43 +31,59 @@ jobs:
           sed -i 's/\r$//' ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
 
-          # Проверка, что ключ валидный
+          # Validate key file
           ssh-keygen -lf ~/.ssh/id_ed25519
 
-          ssh-keyscan -p "${{ secrets.DEPLOY_PORT }}" -H "${{ secrets.DEPLOY_HOST }}" >> ~/.ssh/known_hosts
+          # Add server host key
+          ssh-keyscan -p ${{ secrets.DEPLOY_PORT }} -H ${{ secrets.DEPLOY_HOST }} >> ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
-      - name: Define SSH options
+
+      # Try the most compatible KEX first (Dropbear often works best with group14)
+      - name: SSH smoke test (Dropbear compatible)
         shell: bash
         run: |
-          echo 'SSH_OPTS=-p "${{ secrets.DEPLOY_PORT }}" -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o KexAlgorithms=curve25519-sha256 -o HostKeyAlgorithms=ssh-ed25519 -o Ciphers=aes128-ctr -o MACs=hmac-sha2-256' >> $GITHUB_ENV
-
-      - name: SSH smoke test
-        run: |
+          set -euo pipefail
           ssh -vvv \
             -p ${{ secrets.DEPLOY_PORT }} \
             -i ~/.ssh/id_ed25519 \
             -o IdentitiesOnly=yes \
             -o BatchMode=yes \
-            -o KexAlgorithms=curve25519-sha256 \
+            -o KexAlgorithms=diffie-hellman-group14-sha256 \
             -o HostKeyAlgorithms=ssh-ed25519 \
+            -o PubkeyAcceptedAlgorithms=ssh-ed25519 \
             -o Ciphers=aes128-ctr \
             -o MACs=hmac-sha2-256 \
             ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }} \
             "echo OK && whoami"
 
       - name: Rsync code to server
+        shell: bash
         run: |
+          set -euo pipefail
           rsync -az --delete \
-            -e "ssh -p ${{ secrets.DEPLOY_PORT }} -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o KexAlgorithms=curve25519-sha256 -o HostKeyAlgorithms=ssh-ed25519 -o Ciphers=aes128-ctr -o MACs=hmac-sha2-256" \
+            -e "ssh -p ${{ secrets.DEPLOY_PORT }} -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o KexAlgorithms=diffie-hellman-group14-sha256 -o HostKeyAlgorithms=ssh-ed25519 -o PubkeyAcceptedAlgorithms=ssh-ed25519 -o Ciphers=aes128-ctr -o MACs=hmac-sha2-256" \
             --exclude ".git" \
             --exclude ".github" \
             --exclude "__pycache__" \
             --exclude "*.pyc" \
+            --exclude ".pytest_cache" \
+            --exclude ".mypy_cache" \
             ./ \
             ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}:${{ secrets.DEPLOY_PATH }}/
 
-      - name: Run deploy script
+      - name: Run deploy script (Passenger restart)
+        shell: bash
         run: |
-          ssh -p "${{ secrets.DEPLOY_PORT }}" \
+          set -euo pipefail
+          ssh \
+            -p ${{ secrets.DEPLOY_PORT }} \
+            -i ~/.ssh/id_ed25519 \
+            -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
+            -o KexAlgorithms=diffie-hellman-group14-sha256 \
+            -o HostKeyAlgorithms=ssh-ed25519 \
+            -o PubkeyAcceptedAlgorithms=ssh-ed25519 \
+            -o Ciphers=aes128-ctr \
+            -o MACs=hmac-sha2-256 \
             ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }} \
             "cd ${{ secrets.DEPLOY_PATH }} && ./deploy.sh"
