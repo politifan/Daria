@@ -19,21 +19,21 @@ jobs:
       - name: Setup SSH
         shell: bash
         env:
-          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_SSH_KEY_B64: ${{ secrets.DEPLOY_SSH_KEY_B64 }}
         run: |
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
 
-          # Сохраняем ключ в файл корректно (многострочный secret)
-          printf "%s" "$DEPLOY_SSH_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
+          echo "$DEPLOY_SSH_KEY_B64" | base64 -d > ~/.ssh/id_ed25519
+          sed -i 's/\r$//' ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
 
-          # Проверка: ключ читается?
+          # Проверка, что ключ валидный
           ssh-keygen -lf ~/.ssh/id_ed25519
 
-          # known_hosts
           ssh-keyscan -p "${{ secrets.DEPLOY_PORT }}" -H "${{ secrets.DEPLOY_HOST }}" >> ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
+
     
       - name: SSH smoke test
         run: |
