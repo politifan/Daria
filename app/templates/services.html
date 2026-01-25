@@ -145,17 +145,23 @@
       <h1>Портфолио</h1>
       <span class="services_heading__script">Before / After</span>
     </div>
-    <p class="section_intro">До и после по ключевым направлениям: цвет, брови, наращивание.</p>
+    <p class="section_intro">До и после по ключевым направлениям: окрашивание, брови, ботокс/кератин.</p>
     <div class="portfolio_grid">
       <figure class="portfolio_card">
         <div class="portfolio_pair">
           <div class="portfolio_frame">
             <span class="portfolio_badge">До</span>
-            <img src="{{ url_for('static', path='img/1.jpg') }}" alt="Окрашивание до" />
+            <img
+              src="{{ url_for('static', path='img/before_after/hairs_before.jpg') }}"
+              alt="Окрашивание до"
+            />
           </div>
           <div class="portfolio_frame">
             <span class="portfolio_badge">После</span>
-            <img src="{{ url_for('static', path='img/2.jpg') }}" alt="Окрашивание после" />
+            <img
+              src="{{ url_for('static', path='img/before_after/hairs_after.jpg') }}"
+              alt="Окрашивание после"
+            />
           </div>
         </div>
         <figcaption class="portfolio_caption">Окрашивание</figcaption>
@@ -164,11 +170,17 @@
         <div class="portfolio_pair">
           <div class="portfolio_frame">
             <span class="portfolio_badge">До</span>
-            <img src="{{ url_for('static', path='img/4.png') }}" alt="Оформление бровей до" />
+            <img
+              src="{{ url_for('static', path='img/before_after/before_brows.PNG') }}"
+              alt="Оформление бровей до"
+            />
           </div>
           <div class="portfolio_frame">
             <span class="portfolio_badge">После</span>
-            <img src="{{ url_for('static', path='img/5.png') }}" alt="Оформление бровей после" />
+            <img
+              src="{{ url_for('static', path='img/before_after/after_brows.png') }}"
+              alt="Оформление бровей после"
+            />
           </div>
         </div>
         <figcaption class="portfolio_caption">Оформление бровей</figcaption>
@@ -177,14 +189,20 @@
         <div class="portfolio_pair">
           <div class="portfolio_frame">
             <span class="portfolio_badge">До</span>
-            <img src="{{ url_for('static', path='img/img1.jpg') }}" alt="Наращивание до" />
+            <img
+              src="{{ url_for('static', path='img/before_after/before_botox.png') }}"
+              alt="Ботокс/Кератин до"
+            />
           </div>
           <div class="portfolio_frame">
             <span class="portfolio_badge">После</span>
-            <img src="{{ url_for('static', path='img/img2.jpg') }}" alt="Наращивание после" />
+            <img
+              src="{{ url_for('static', path='img/before_after/botox_after.PNG') }}"
+              alt="Ботокс/Кератин после"
+            />
           </div>
         </div>
-        <figcaption class="portfolio_caption">Наращивание волос</figcaption>
+        <figcaption class="portfolio_caption">Ботокс / Кератин</figcaption>
       </figure>
     </div>
     <div class="services_actions">
