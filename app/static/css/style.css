@@ -170,6 +170,81 @@ h6 {
   flex-direction: column;
 }
 
+.promo_countdown {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  margin: 0 16px 32px;
+  padding: 22px 18px;
+  border-top: 1px solid var(--color-accent);
+  border-bottom: 1px solid var(--color-accent);
+  background: #faf7f3;
+  align-items: center;
+}
+
+.promo_countdown__content {
+  display: grid;
+  gap: 8px;
+  text-align: center;
+}
+
+.promo_countdown__eyebrow {
+  margin: 0;
+  color: var(--color-muted);
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.promo_countdown__title {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.15;
+  font-family: var(--font-display);
+}
+
+.promo_countdown__text {
+  margin: 0;
+  color: var(--color-muted);
+  line-height: 1.4;
+}
+
+.promo_countdown__timer {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.promo_countdown__unit {
+  min-height: 78px;
+  border: 1px solid var(--color-accent);
+  background: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--font-display);
+}
+
+.promo_countdown__unit span {
+  font-size: 28px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.promo_countdown__unit small {
+  color: var(--color-muted);
+  font-size: 11px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.promo_countdown.is-expired .promo_countdown__text {
+  color: var(--color-accent);
+}
+
 .action_btn {
   border: 1px solid var(--color-accent);
   padding: 12px 22px;
@@ -672,6 +747,16 @@ h6 {
 @media (min-width: 720px) {
   .services_actions {
     flex-direction: row;
+  }
+
+  .promo_countdown {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 0.8fr);
+    margin-inline: 24px;
+    padding: 26px 28px;
+  }
+
+  .promo_countdown__content {
+    text-align: left;
   }
 
   .booking_actions {

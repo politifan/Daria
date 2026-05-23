@@ -36,6 +36,27 @@
       </button>
       <a class="action_btn action_btn--light" href="/training">Обучение</a>
     </div>
+    <section class="promo_countdown" aria-label="Акция со скидкой">
+      <div class="promo_countdown__content">
+        <p class="promo_countdown__eyebrow">Акция 24 часа</p>
+        <h2 class="promo_countdown__title">Скидка 15% на все виды услуг</h2>
+        <p class="promo_countdown__text">Успейте записаться до окончания акции.</p>
+      </div>
+      <div class="promo_countdown__timer" data-promo-countdown data-duration-hours="24" aria-live="polite">
+        <div class="promo_countdown__unit">
+          <span data-countdown-hours>24</span>
+          <small>часов</small>
+        </div>
+        <div class="promo_countdown__unit">
+          <span data-countdown-minutes>00</span>
+          <small>минут</small>
+        </div>
+        <div class="promo_countdown__unit">
+          <span data-countdown-seconds>00</span>
+          <small>секунд</small>
+        </div>
+      </div>
+    </section>
     <p class="calligraphy_text">Для нас волосы - это искусство</p>
     <video class="full_width_img" autoplay muted loop playsinline preload="auto">
       <source src="{{ url_for('static', path='videos/video.MP4') }}" type="video/mp4" />
