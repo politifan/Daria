@@ -14,8 +14,8 @@ const sections = [
 const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const linkTo = (base, page, fragment = '') => base + page + fragment;
 const revisions = Object.fromEntries(await Promise.all(['noir.css', 'noir.js'].map(async (file) => {
-  const bytes = await readFile(new URL('../app/static/noir/' + file, import.meta.url));
-  return [file, createHash('sha256').update(bytes).digest('hex').slice(0, 10)];
+  const source = await readFile(new URL('../app/static/noir/' + file, import.meta.url), 'utf8');
+  return [file, createHash('sha256').update(source.replace(/\r\n/g, '\n')).digest('hex').slice(0, 10)];
 })));
 const asset = (base, name) => `${base}static/noir/${name}${revisions[name] ? '?v=' + revisions[name] : ''}`;
 const images = {
