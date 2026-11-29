@@ -1,8 +1,6 @@
-# Landing page (FastAPI)
+# Pavlova Studio
 
-Две страницы под лендинг про профессию коллориста:
-- `/` и `/services` — услуги
-- `/training` — обучение
+Сайт Дарьи Павловой на FastAPI. Страницы: `/`, `/services`, `/portfolio`, `/training`, `/studio` и `/contacts`.
 
 ## Запуск
 
@@ -15,13 +13,8 @@ uvicorn app.main:app --reload
 
 Открой: http://127.0.0.1:8000
 
-## Где править HTML
+## Где править сайт
 
-Шаблоны:
-- `app/templates/services.html`
-- `app/templates/training.html`
-
-Статика:
-- `app/static/css/style.css`
-- `app/static/js/main.js`
+Цены и программы находятся в `noir/content.mjs`, разметка — в `noir/build.mjs`, оформление и интерактивность — в `app/static/noir/`.
+После правки разметки или содержимого запустите `node noir/build.mjs` и добавьте обновлённые страницы из `app/noir_pages/` в коммит. Passenger использует готовые HTML-файлы.
 

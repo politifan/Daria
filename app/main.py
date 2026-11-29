@@ -1,42 +1,70 @@
-from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse
+import re
+from pathlib import Path
+from threading import Lock
+from time import monotonic
+
+from fastapi import FastAPI
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
 from uvicorn import run
 
-app = FastAPI(title="Colorist Landing")
+APP_DIR = Path(__file__).resolve().parent
+PAGES = APP_DIR / "noir_pages"
 
-app.mount("/static", StaticFiles(directory="app/static"), name="static")
-templates = Jinja2Templates(directory="app/templates")
-
-
-@app.get("/", response_class=HTMLResponse)
-def services(request: Request) -> HTMLResponse:
-    return templates.TemplateResponse(
-        "services.html",
-        {"request": request, "page_title": "Услуги — Профессия коллорист"},
-    )
+app = FastAPI(title="Pavlova Studio")
+app.mount("/static", StaticFiles(directory=APP_DIR / "static"), name="static")
+_viewers: dict[str, float] = {}
+_viewers_lock = Lock()
 
 
-@app.get("/services", response_class=HTMLResponse)
-def services_alias(request: Request) -> HTMLResponse:
-    return services(request)
+def page(name: str) -> FileResponse:
+    return FileResponse(PAGES / f"{name}.html", media_type="text/html; charset=utf-8")
 
 
-@app.get("/training", response_class=HTMLResponse)
-def training(request: Request) -> HTMLResponse:
-    return templates.TemplateResponse(
-        "training.html",
-        {"request": request, "page_title": "Обучение — Профессия коллорист"},
-    )
+@app.get("/", response_class=FileResponse)
+def home() -> FileResponse:
+    return page("index")
 
 
-@app.get("/portfolio", response_class=HTMLResponse)
-def portfolio(request: Request) -> HTMLResponse:
-    return templates.TemplateResponse(
-        "portfolio.html",
-        {"request": request, "page_title": "Портфолио — Профессия коллорист"},
-    )
+@app.get("/services", response_class=FileResponse)
+def services() -> FileResponse:
+    return page("services")
+
+
+@app.get("/training", response_class=FileResponse)
+def training() -> FileResponse:
+    return page("training")
+
+
+@app.get("/portfolio", response_class=FileResponse)
+def portfolio() -> FileResponse:
+    return page("portfolio")
+
+
+@app.get("/studio", response_class=FileResponse)
+def studio() -> FileResponse:
+    return page("studio")
+
+
+@app.get("/contacts", response_class=FileResponse)
+def contacts() -> FileResponse:
+    return page("contacts")
+
+
+@app.post("/api/viewers")
+def viewers(session: str = "") -> dict[str, int | None]:
+    # Existing clients send an anonymous per-tab heartbeat.
+    if not re.fullmatch(r"[a-f0-9]{32}", session):
+        return {"count": None}
+
+    now = monotonic()
+    with _viewers_lock:
+        for key, seen in list(_viewers.items()):
+            if now - seen > 75:
+                del _viewers[key]
+        _viewers[session] = now
+        return {"count": len(_viewers)}
+
 
 if __name__ == "__main__":
     run(app, host="127.0.0.1", port=8000)
