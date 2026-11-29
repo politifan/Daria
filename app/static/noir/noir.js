@@ -14,7 +14,7 @@ const legacySections = new Map([
 const movedSection = welcome && legacySections.get(location.hash);
 if (movedSection) location.replace(movedSection);
 
-if (welcome && !location.hash) {
+if (welcome && !location.hash && !reducedMotion.matches) {
   let showWelcome = true;
   try {
     showWelcome = sessionStorage.getItem('pavlova-noir-welcomed') !== '1';
@@ -23,7 +23,6 @@ if (welcome && !location.hash) {
     // Private browsing can block storage. The home screen still loads.
   }
   if (showWelcome) {
-    document.body.classList.add('intro-playing');
     welcome.hidden = false;
     window.setTimeout(() => { welcome.hidden = true; }, 1000);
   }
@@ -46,27 +45,6 @@ function initScrollReveals() {
   });
 }
 
-function initHeroLight() {
-  const hero = document.querySelector('[data-hero]');
-  if (!hero || !matchMedia('(pointer: fine)').matches || reducedMotion.matches) return;
-  let frame = 0;
-  hero.addEventListener('pointermove', (event) => {
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      const bounds = hero.getBoundingClientRect();
-      const x = (event.clientX - bounds.left) / bounds.width - 0.5;
-      const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-      hero.style.setProperty('--light-x', `${x * 55}px`);
-      hero.style.setProperty('--light-y', `${y * 35}px`);
-    });
-  });
-  hero.addEventListener('pointerleave', () => {
-    cancelAnimationFrame(frame);
-    hero.style.setProperty('--light-x', '0px');
-    hero.style.setProperty('--light-y', '0px');
-  });
-}
-
 function initComparisons() {
   document.querySelectorAll('.comparison-range').forEach((range) => {
     const stage = range.closest('.comparison-stage');
@@ -85,15 +63,14 @@ function initComparisons() {
 function initBooking() {
   const form = document.querySelector('.booking-form');
   if (!form) return;
-  const dialog = document.querySelector('.message-dialog');
+  const channels = [...form.querySelectorAll('[data-draft]')].map((link) => [link, new URL(link.href)]);
   const select = form.elements.namedItem('service');
   const requested = new URLSearchParams(location.search).get('service');
   if (requested && Array.from(select.options).some(({ value }) => value === requested)) {
     select.value = requested;
   }
 
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
+  const update = () => {
     const data = new FormData(form);
     const fields = [['name', 'Имя'], ['phone', 'Телефон'], ['service', 'Интересует'], ['note', 'Комментарий']];
     const message = ['Дарья, здравствуйте! Хочу обсудить запись.'];
@@ -101,15 +78,16 @@ function initBooking() {
       const value = String(data.get(key) ?? '').trim();
       if (value) message.push(`${label}: ${value}`);
     }
-    for (const anchor of dialog.querySelectorAll('[data-telegram], [data-whatsapp]')) {
-      const url = new URL(anchor.href);
+    for (const [anchor, url] of channels) {
       url.searchParams.set('text', message.join('\n'));
       anchor.href = url.href;
     }
-    dialog.showModal();
-  });
-  dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
-  form.querySelector('[type="submit"]').disabled = false;
+  };
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  form.addEventListener('submit', (event) => event.preventDefault());
+  window.addEventListener('pageshow', update);
+  update();
 }
 
 function initGiftWheel() {
@@ -138,7 +116,6 @@ function initGiftWheel() {
 }
 
 initScrollReveals();
-initHeroLight();
 initComparisons();
 initBooking();
 initGiftWheel();

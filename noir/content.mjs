@@ -18,8 +18,8 @@ export const services = [
 ];
 
 export const work = [
-  { id: 'extensions', name: 'Наращивание', note: 'Длина и объём', before: 'length-before.jpg', after: 'length-after.jpg' },
-  { id: 'treatment', name: 'Ботокс и кератин', note: 'Гладкость и блеск', before: 'care-before.png', after: 'care-after.png' },
+  { id: 'extensions', name: 'Наращивание', note: 'Длина и объём', before: 'length-before.jpg', after: 'length-after.jpg', beforePosition: '50% 71%', afterPosition: '50% 48%' },
+  { id: 'treatment', name: 'Ботокс и кератин', note: 'Гладкость и блеск', before: 'care-before.png', after: 'care-after.png', beforePosition: '50% 33%', afterPosition: '50% 27%' },
 ];
 
 export const courses = [
